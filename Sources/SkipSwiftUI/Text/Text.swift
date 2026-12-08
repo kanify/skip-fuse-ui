@@ -430,7 +430,10 @@ extension View {
 
     @available(*, unavailable)
     @_disfavoredOverload nonisolated public func monospacedDigit() -> some View {
-        stubView()
+        // SHVR: tabular figures through the skip-ui fork's `monospacedDigit(bridgedIsActive:)`
+        return ModifierView(target: self) {
+            $0.Java_viewOrEmpty.monospacedDigit(bridgedIsActive: true)
+        }
     }
 
     @_disfavoredOverload nonisolated public func strikethrough(_ isActive: Bool = true, pattern: Text.LineStyle.Pattern = .solid, color: Color? = nil) -> some View {
@@ -554,9 +557,20 @@ extension View {
         stubView()
     }
 
-    @available(*, unavailable)
     nonisolated public func truncationMode(_ mode: Text.TruncationMode) -> some View {
-        stubView()
+        // SHVR: through the skip-ui fork's `truncationMode(bridgedMode:)`, whose raw values are head 1, tail 2, middle 3
+        let bridgedMode: Int
+        switch mode {
+        case .head:
+            bridgedMode = 1
+        case .tail:
+            bridgedMode = 2
+        case .middle:
+            bridgedMode = 3
+        }
+        return ModifierView(target: self) {
+            $0.Java_viewOrEmpty.truncationMode(bridgedMode: bridgedMode)
+        }
     }
 
     @available(*, unavailable)

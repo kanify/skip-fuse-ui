@@ -222,9 +222,25 @@ extension View {
 }
 
 extension View {
-    @available(*, unavailable)
     nonisolated public func controlSize(_ controlSize: ControlSize) -> some View {
-        stubView()
+        // SHVR: through the skip-ui fork's `controlSize(bridgedControlSize:)`, whose raw values are mini 0 to
+        // extraLarge 4. skip-ui's ProgressView reads it
+        let bridgedControlSize: Int
+        switch controlSize {
+        case .mini:
+            bridgedControlSize = 0
+        case .small:
+            bridgedControlSize = 1
+        case .regular:
+            bridgedControlSize = 2
+        case .large:
+            bridgedControlSize = 3
+        case .extraLarge:
+            bridgedControlSize = 4
+        }
+        return ModifierView(target: self) {
+            $0.Java_viewOrEmpty.controlSize(bridgedControlSize: bridgedControlSize)
+        }
     }
 
     @available(*, unavailable)
