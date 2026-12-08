@@ -428,7 +428,6 @@ extension View {
         }
     }
 
-    @available(*, unavailable)
     #if os(Android) || ROBOLECTRIC
     @_disfavoredOverload nonisolated public func monospacedDigit() -> some View {
         // SHVR: tabular figures through the skip-ui fork's `monospacedDigit(bridgedIsActive:)`. Android only, so what
@@ -438,6 +437,7 @@ extension View {
         }
     }
     #else
+    @available(*, unavailable)
     @_disfavoredOverload nonisolated public func monospacedDigit() -> some View {
         stubView()
     }
