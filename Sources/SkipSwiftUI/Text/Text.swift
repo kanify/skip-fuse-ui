@@ -429,12 +429,19 @@ extension View {
     }
 
     @available(*, unavailable)
+    #if os(Android) || ROBOLECTRIC
     @_disfavoredOverload nonisolated public func monospacedDigit() -> some View {
-        // SHVR: tabular figures through the skip-ui fork's `monospacedDigit(bridgedIsActive:)`
+        // SHVR: tabular figures through the skip-ui fork's `monospacedDigit(bridgedIsActive:)`. Android only, so what
+        // Apple platforms compile from this package is unchanged
         return ModifierView(target: self) {
             $0.Java_viewOrEmpty.monospacedDigit(bridgedIsActive: true)
         }
     }
+    #else
+    @_disfavoredOverload nonisolated public func monospacedDigit() -> some View {
+        stubView()
+    }
+    #endif
 
     @_disfavoredOverload nonisolated public func strikethrough(_ isActive: Bool = true, pattern: Text.LineStyle.Pattern = .solid, color: Color? = nil) -> some View {
         return ModifierView(target: self) {
@@ -557,8 +564,10 @@ extension View {
         stubView()
     }
 
+    #if os(Android) || ROBOLECTRIC
     nonisolated public func truncationMode(_ mode: Text.TruncationMode) -> some View {
-        // SHVR: through the skip-ui fork's `truncationMode(bridgedMode:)`, whose raw values are head 1, tail 2, middle 3
+        // SHVR: through the skip-ui fork's `truncationMode(bridgedMode:)`, whose raw values are head 1, tail 2, middle 3.
+        // Android only, so what Apple platforms compile from this package is unchanged
         let bridgedMode: Int
         switch mode {
         case .head:
@@ -572,6 +581,12 @@ extension View {
             $0.Java_viewOrEmpty.truncationMode(bridgedMode: bridgedMode)
         }
     }
+    #else
+    @available(*, unavailable)
+    nonisolated public func truncationMode(_ mode: Text.TruncationMode) -> some View {
+        stubView()
+    }
+    #endif
 
     @available(*, unavailable)
     nonisolated public func unredacted() -> some View {

@@ -222,9 +222,11 @@ extension View {
 }
 
 extension View {
+    #if os(Android) || ROBOLECTRIC
     nonisolated public func controlSize(_ controlSize: ControlSize) -> some View {
         // SHVR: through the skip-ui fork's `controlSize(bridgedControlSize:)`, whose raw values are mini 0 to
-        // extraLarge 4. skip-ui's ProgressView reads it
+        // extraLarge 4. skip-ui's ProgressView reads it. Android only, so what Apple platforms compile from this
+        // package is unchanged
         let bridgedControlSize: Int
         switch controlSize {
         case .mini:
@@ -242,6 +244,12 @@ extension View {
             $0.Java_viewOrEmpty.controlSize(bridgedControlSize: bridgedControlSize)
         }
     }
+    #else
+    @available(*, unavailable)
+    nonisolated public func controlSize(_ controlSize: ControlSize) -> some View {
+        stubView()
+    }
+    #endif
 
     @available(*, unavailable)
     nonisolated public func controlSize<T>(_ range: T) -> some View where T : RangeExpression, T.Bound == ControlSize {
