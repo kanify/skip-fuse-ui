@@ -20,6 +20,10 @@ struct FontSpec: Hashable, Sendable {
     var design: Font.Design?
     var size: CGFloat?
     var scaledBy: CGFloat?
+    #if os(Android) || ROBOLECTRIC
+    /// SHVR: `monospacedDigit()`, the skip-ui fork's tabular figures. Android only
+    var isMonospacedDigit = false
+    #endif
 
     init(_ type: FontType, isItalic: Bool = false, weight: Font.Weight? = nil, design: Font.Design? = nil, size: CGFloat? = nil, scaledBy: CGFloat? = nil) {
         self.type = type
@@ -60,6 +64,11 @@ struct FontSpec: Hashable, Sendable {
         if let scaledBy {
             font = font.scaledBy(scaledBy)
         }
+        #if os(Android) || ROBOLECTRIC
+        if isMonospacedDigit {
+            font = font.bridgedMonospacedDigit(true)
+        }
+        #endif
         return font
     }
 }
@@ -131,10 +140,20 @@ extension Font {
         fatalError()
     }
 
+    #if os(Android) || ROBOLECTRIC
+    /// SHVR: tabular figures through the skip-ui fork's `bridgedMonospacedDigit(_:)`. Android only, so what Apple
+    /// platforms compile from this package is unchanged
+    public func monospacedDigit(_ isActive: Bool = true) -> Font {
+        var spec = self.spec
+        spec.isMonospacedDigit = isActive
+        return Font(spec: spec)
+    }
+    #else
     @available(*, unavailable)
     public func monospacedDigit(_ isActive: Bool = true) -> Font {
         fatalError()
     }
+    #endif
 
     public func weight(_ weight: Font.Weight) -> Font {
         var spec = self.spec
