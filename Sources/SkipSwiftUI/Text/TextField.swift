@@ -41,8 +41,15 @@ extension TextField {
 
     private static func text<F>(from value: Binding<F.FormatInput>, format: F) -> Binding<String> where F : ParseableFormatStyle, F.FormatOutput == String {
         let getText: (F.FormatInput) -> String = { format.format($0) }
-        let setText: (String) -> F.FormatInput = { try! format.parseStrategy.parse($0) }
-        return Binding<String>(get: { getText(value.wrappedValue) }, set: { value.wrappedValue = setText($0) })
+        // SHVR: a keystroke that is not (yet) a whole value, "." or "-" or an
+        // emptied field, must not end the app. Upstream `try!` raised a fatal
+        // error here on Android (Play crash, 1.0.1: "Cannot parse ."). Keep the
+        // last good value until the text parses again; SwiftUI likewise leaves
+        // a non-optional value alone while its text does not parse.
+        let setText: (String, F.FormatInput) -> F.FormatInput = { text, current in
+            (try? format.parseStrategy.parse(text)) ?? current
+        }
+        return Binding<String>(get: { getText(value.wrappedValue) }, set: { value.wrappedValue = setText($0, value.wrappedValue) })
     }
 
     // Error: Cannot find AutoreleasingUnsafeMutablePointer in scope
